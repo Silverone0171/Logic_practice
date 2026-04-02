@@ -1,0 +1,44 @@
+### 1. 캐릭터 생성
+POST http://localhost:8080/character/create
+Content-Type: application/json
+
+{
+  "name": "용사",
+  "level": 1,
+  "hp": 100,
+  "attack": 10,
+  "exp": 0
+}
+
+###
+
+### 2. 캐릭터 전체 조회
+GET http://localhost:8080/character/list
+
+###
+
+### 3. 몬스터 생성
+POST http://localhost:8080/monster/create
+Content-Type: application/json
+
+{
+  "name": "슬라임",
+  "hp": 50,
+  "attack": 5,
+  "expReward": 20
+}
+
+###
+
+### 4. 몬스터 전체 조회
+GET http://localhost:8080/monster/list
+
+###
+
+### 5. 전투 (🔥 핵심)
+POST http://localhost:8080/battle/attack?charId=1&monsterId=1
+
+###
+
+### 6. 캐릭터 상태 확인
+GET http://localhost:8080/character/1

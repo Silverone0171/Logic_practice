@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>메인 게임 화면</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            width: 380px;
+        }
+
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .hp-bar-container {
+            width: 300px;
+            height: 25px;
+            background-color: #ccc;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .hp-bar {
+            height: 100%;
+            width: 100%;
+            background-color: #4caf50;
+            text-align: center;
+            line-height: 25px;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>메인 게임 화면</h1>
+
+<div class="card">
+    <h2>캐릭터</h2>
+    <button onclick="getCharacter()">상태 확인</button>
+    <button onclick="healCharacter()">회복하기</button>
+    <p id="characterStatus"></p>
+
+    <div class="hp-bar-container">
+        <div id="hpBar" class="hp-bar"></div>
+    </div>
+    <p id="hpText"></p>
+</div>
+
+<div class="card">
+    <h2>몬스터</h2>
+    <button onclick="createMonster()">몬스터 생성</button>
+    <button onclick="getMonster()">몬스터 상태</button>
+    <p id="monsterStatus"></p>
+</div>
+
+<div class="card">
+    <h2>전투</h2>
+    <button onclick="attack()">공격하기</button>
+    <p id="result"></p>
+</div>
+
+<div class="card">
+    <h2>상점 / 인벤토리</h2>
+    <button onclick="buyHpPotion()">체력 물약 구매</button>
+    <button onclick="usePotion()">물약 사용</button>
+</div>
+
+<script>
+    function getCharacter() {
+        fetch('/character/1')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("characterStatus").innerText =
+                    "이름: " + data.name +
+                    " | 레벨: " + data.level +
+                    " | 공격력: " + data.attack +
+                    " | 경험치: " + "[" + data.maxExp + "/" + data.exp + "]"
+                    " | 골드: " + data.gold +
+                    " | 물약: " + data.hpPotion;
+
+                let hpPercent = (data.hp / data.maxHp) * 100;
+                document.getElementById("hpBar").style.width = hpPercent + "%";
+                document.getElementById("hpBar").innerText = data.hp + " / " + data.maxHp;
+            });
+    }
+
+    function createMonster() {
+        fetch('/monster/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name: "슬라임",
+                hp: 50,
+                attack: 5,
+                expReward: 20
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("result").innerText = "몬스터 생성 완료 ID: " + data.id;
+                getMonster();
+            });
+    }
+
+    function getMonster() {
+        fetch('/monster/list')
+            .then(res => res.json())
+            .then(data => {
+                if (data.length === 0) {
+                    document.getElementById("monsterStatus").innerText = "현재 몬스터 없음";
+                    return;
+                }
+
+                let m = data[0];
+                document.getElementById("monsterStatus").innerText =
+                    "이름: " + m.name +
+                    " | HP: " + m.hp +
+                    " | 공격력: " + m.attack +
+                    " | 보상 경험치: " + m.expReward;
+            });
+    }
+
+    function attack() {
+        fetch('/monster/list')
+            .then(res => res.json())
+            .then(monsters => {
+                if (monsters.length === 0) {
+                    document.getElementById("result").innerText = "현재 몬스터가 없습니다.";
+                    return;
+                }
+
+                const currentMonsterId = monsters[0].id;
+
+                fetch('/battle/attack?charId=1&monsterId=' + currentMonsterId, {
+                    method: 'POST'
+                })
+                    .then(res => res.text())
+                    .then(data => {
+                        document.getElementById("result").innerText = data;
+                        getCharacter();
+                        getMonster();
+                    });
+            });
+    }
+
+    function healCharacter() {
+        fetch('/character/heal/1', {
+            method: 'POST'
+        })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("result").innerText = "회복 완료! 현재 HP: " + data.hp;
+                getCharacter();
+            });
+    }
+
+    function buyHpPotion() {
+        fetch('/shop/buy/hp-potion?charId=1', {
+            method: 'POST'
+        })
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("result").innerText = data;
+                getCharacter();
+            });
+    }
+
+    function usePotion() {
+        fetch('/shop/use/hp-potion?charId=1', {
+            method: 'POST'
+        })
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById("result").innerText = data;
+                getCharacter();
+            });
+    }
+</script>
+
+</body>
+</html>

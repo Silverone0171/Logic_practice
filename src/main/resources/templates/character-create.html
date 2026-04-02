@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>캐릭터 생성</title>
+</head>
+<body>
+
+<h1>캐릭터 생성 화면</h1>
+
+<p>캐릭터 이름을 입력하고 생성할 수 있어.</p>
+
+<input type="text" id="characterName" placeholder="캐릭터 이름 입력">
+<button onclick="createCharacter()">캐릭터 생성</button>
+
+<p id="result"></p>
+
+<script>
+    // 캐릭터 생성 함수
+    function createCharacter() {
+        // 입력한 이름 가져오기
+        const name = document.getElementById("characterName").value;
+
+        // 이름이 비어 있으면 막기
+        if (name.trim() === "") {
+            document.getElementById("result").innerText = "이름을 입력하세요.";
+            return;
+        }
+
+        // 캐릭터 생성 API 호출
+        fetch('/character/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name: name,
+                level: 1,
+                hp: 100,
+                maxHp: 100,
+                attack: 10,
+                exp: 0,
+                gold: 100,
+                hpPotion: 0,
+                maxExp: 100
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                // 생성 결과 표시
+                document.getElementById("result").innerText = "캐릭터 생성 완료!";
+
+                // 잠깐 후 메인 페이지로 이동
+                setTimeout(() => {
+                    window.location.href = "/main-page";
+                }, 1000);
+            });
+    }
+</script>
+
+</body>
+</html>

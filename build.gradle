@@ -1,0 +1,65 @@
+// Gradle 플러그인 설정
+// 이 블록은 반드시 build.gradle 맨 위에 있어야 함
+plugins {
+    // 자바 프로젝트 플러그인
+    id 'java'
+
+    // 스프링부트 플러그인
+    id 'org.springframework.boot' version '4.0.5'
+
+    // 의존성 버전 관리 플러그인
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+// 프로젝트 그룹명
+group = 'org.example'
+
+// 프로젝트 버전
+version = '0.0.1-SNAPSHOT'
+
+// 프로젝트 설명
+description = 'Login_Logic'
+
+// 자바 버전 설정
+java {
+    toolchain {
+        // Java 21 사용
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// 라이브러리를 가져올 저장소
+repositories {
+    // Maven Central 사용
+    mavenCentral()
+}
+
+// 프로젝트에서 사용할 라이브러리들
+dependencies {
+    // 웹 서버 + MVC 기능
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // HTML 화면(templates/index.html) 렌더링용
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+    // JPA (DB 연동)
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // H2 메모리 DB
+    runtimeOnly 'com.h2database:h2'
+
+    // MySQL 드라이버 (나중에 MySQL 쓸 때 사용)
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // Lombok (선택)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 테스트 라이브러리
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+// 테스트 실행 시 JUnit Platform 사용
+tasks.named('test') {
+    useJUnitPlatform()
+}
